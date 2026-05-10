@@ -22,6 +22,17 @@ summary: "Навигация по пакету документов тестов
 7. [greybox-specs.md](./greybox-specs.md) — жёсткие спецификации двух миссий под реализацию в движке.
 8. [layout-tables.md](./layout-tables.md) — координатные таблицы для импорта двух greybox-миссий.
 9. [enemy-roster.md](./enemy-roster.md) — единый roster вражеских архетипов и правила их сочетания.
+10. [previews.md](./previews.md) — быстрая галерея HTML/SVG/ASCII preview-артефактов.
+
+## Визуальные preview
+
+Если не хочется читать CSV и markdown-описания, открывайте сразу готовые визуализации:
+
+- [Галерея preview-файлов](./previews.md)
+- [M01 HTML preview](./previews/m01-preview.html) — интерактивная сетка миссии 1
+- [M01 SVG preview](./previews/m01-preview.svg) — статичный векторный вид миссии 1
+- [M10 HTML preview](./previews/m10-preview.html) — fallback-визуализация миссии 10
+- [M10 SVG preview](./previews/m10-preview.svg) — статичный векторный вид миссии 10
 
 ## Как использовать пакет
 
@@ -57,3 +68,4 @@ summary: "Навигация по пакету документов тестов
 - [greybox-specs.md](./greybox-specs.md)
 - [layout-tables.md](./layout-tables.md)
 - [enemy-roster.md](./enemy-roster.md)
+- [previews.md](./previews.md)
