@@ -1,0 +1,12 @@
+M01 21x8 source=tiles
+Legend: # wall, . floor, E exit, D door, T terminal, C crate, N npc, s spawn, F full cover, h half cover
+
+08 #####################
+07 #########....########
+06 #....####..F.s.######
+05 #...F....F.s..T..sEE#
+04 #..NF..sD.s.....hhEE#
+03 #...F.s..F.s.##..s..#
+02 #.C..################
+01 #####################
+   012345678901234567890

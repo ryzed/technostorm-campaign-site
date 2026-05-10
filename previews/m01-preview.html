@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M01 preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #111a2b;
+      --border: #263548;
+      --text: #dce7f3;
+      --muted: #8fa3b8;
+      --wall: #1f2937;
+      --floor: #ccd5df;
+      --exit: #4ade80;
+      --hazard: #f59e0b;
+      --control: #38bdf8;
+      --spawn: #ef4444;
+      --door: #f97316;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: radial-gradient(circle at top, #152238 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+    .panel {
+      background: color-mix(in srgb, var(--panel) 92%, black 8%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+    }
+    h1, h2 { margin: 0 0 12px; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .grid-wrap {
+      overflow: auto;
+      padding-bottom: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(21, 32px);
+      gap: 2px;
+      padding: 12px;
+      background: #0f172a;
+      border-radius: 14px;
+      width: max-content;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .cell {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b1220;
+    }
+    .cell span { position: relative; z-index: 2; }
+    .base-wall_solid { background: var(--wall); color: #8fa3b8; }
+    .base-floor_plain { background: var(--floor); }
+    .base-exit_zone_floor { background: var(--exit); }
+    .base-hazard_field { background: var(--hazard); }
+    .base-control_zone_floor { background: var(--control); }
+    .nav-door_slot { outline: 2px solid var(--door); }
+    .cover-full::before,
+    .cover-half::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 4px;
+      border-radius: 999px;
+      z-index: 1;
+    }
+    .cover-full::before {
+      height: 10px;
+      background: rgba(31, 41, 55, 0.9);
+      box-shadow: 0 10px 0 0 rgba(71, 85, 105, 0.7);
+    }
+    .cover-half::before {
+      height: 7px;
+      background: rgba(71, 112, 136, 0.9);
+    }
+    .has-spawn::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--spawn);
+      box-shadow: 0 0 0 2px rgba(11, 18, 32, 0.85);
+    }
+    pre {
+      margin: 0;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 12px;
+      background: #09111d;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #d3e3f3;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>M01 layout preview</h1>
+      <div class="meta">
+        <div>source: tiles</div>
+        <div>size: 21 × 8</div>
+        <div>x: 0..20</div>
+        <div>y: 1..8</div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#1f2937"></span>wall</span>
+        <span class="legend-item"><span class="swatch" style="background:#ccd5df"></span>floor</span>
+        <span class="legend-item"><span class="swatch" style="background:#4ade80"></span>exit</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>hazard</span>
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>control</span>
+        <span class="legend-item"><span class="swatch" style="background:#ef4444"></span>spawn dot</span>
+        <span class="legend-item">orange outline = door slot</span>
+        <span class="legend-item">top bar = cover overlay</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Grid</h2>
+      <div class="grid-wrap">
+        <div class="grid">
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=1 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=2 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=3 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=4 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=5 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=6 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=7 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=8 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=9 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=10 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=11 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=12 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=13 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=14 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=15 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=16 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=17 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=18 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=19 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=8 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=1 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=2 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=3 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=4 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=5 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=6 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=7 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=8 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=9 | y=7 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=10 | y=7 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=11 | y=7 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=12 | y=7 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=13 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=14 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=15 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=16 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=17 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=18 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=19 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=7 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=1 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=2 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=3 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=4 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=5 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=6 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=7 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=8 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=9 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=10 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-full" title="x=11 | y=6 | base=floor_plain | nav=walkable | cover=full | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=12 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=13 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=terminal_alcove | spawn=M01_S04"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=14 | y=6 | base=floor_plain | nav=walkable | cover=none | zone=terminal_alcove"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=15 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=16 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=17 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=18 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=19 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=6 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=5 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=1 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=2 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=3 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-full" title="x=4 | y=5 | base=floor_plain | nav=walkable | cover=full | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=5 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=6 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=7 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=8 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-full" title="x=9 | y=5 | base=floor_plain | nav=walkable | cover=full | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=10 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=11 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room | spawn=M01_S02"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=12 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=13 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=terminal_alcove"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=14 | y=5 | base=floor_plain | nav=walkable | cover=none | object=T1 | zone=terminal_alcove"><span>T1</span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=15 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=16 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=17 | y=5 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor | spawn=M01_S08"><span></span></div>
+          <div class="cell base-exit_zone_floor nav-walkable cover-none" title="x=18 | y=5 | base=exit_zone_floor | nav=walkable | cover=none | zone=exit_zone"><span></span></div>
+          <div class="cell base-exit_zone_floor nav-walkable cover-none" title="x=19 | y=5 | base=exit_zone_floor | nav=walkable | cover=none | zone=exit_zone"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=5 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=4 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=1 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=2 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=3 | y=4 | base=floor_plain | nav=walkable | cover=none | object=NPC1 | zone=start_zone"><span>N</span></div>
+          <div class="cell base-floor_plain nav-walkable cover-full" title="x=4 | y=4 | base=floor_plain | nav=walkable | cover=full | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=5 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=6 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=7 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor | spawn=M01_S05"><span></span></div>
+          <div class="cell base-floor_plain nav-door_slot cover-none" title="x=8 | y=4 | base=floor_plain | nav=door_slot | cover=none | object=D1 | zone=choke_corridor"><span>D1</span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=9 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=10 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room | spawn=M01_S01"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=11 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=12 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=13 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=terminal_alcove"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=14 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=terminal_alcove"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=15 | y=4 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-half" title="x=16 | y=4 | base=floor_plain | nav=walkable | cover=half | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-half" title="x=17 | y=4 | base=floor_plain | nav=walkable | cover=half | zone=final_corridor"><span></span></div>
+          <div class="cell base-exit_zone_floor nav-walkable cover-none" title="x=18 | y=4 | base=exit_zone_floor | nav=walkable | cover=none | zone=exit_zone"><span></span></div>
+          <div class="cell base-exit_zone_floor nav-walkable cover-none" title="x=19 | y=4 | base=exit_zone_floor | nav=walkable | cover=none | zone=exit_zone"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=4 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=3 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=1 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=2 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=3 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-full" title="x=4 | y=3 | base=floor_plain | nav=walkable | cover=full | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=5 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=6 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor | spawn=M01_S06"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=7 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=8 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=choke_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-full" title="x=9 | y=3 | base=floor_plain | nav=walkable | cover=full | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=10 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=11 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room | spawn=M01_S03"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=12 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=terminal_room"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=13 | y=3 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=14 | y=3 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=15 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=16 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none has-spawn" title="x=17 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor | spawn=M01_S07"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=18 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=19 | y=3 | base=floor_plain | nav=walkable | cover=none | zone=final_corridor"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=3 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=1 | y=2 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=2 | y=2 | base=floor_plain | nav=walkable | cover=none | object=C1 | zone=start_zone"><span>C1</span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=3 | y=2 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-floor_plain nav-walkable cover-none" title="x=4 | y=2 | base=floor_plain | nav=walkable | cover=none | zone=start_zone"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=5 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=6 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=7 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=8 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=9 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=10 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=11 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=12 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=13 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=14 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=15 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=16 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=17 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=18 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=19 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=2 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=0 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=1 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=2 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=3 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=4 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=5 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=6 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=7 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=8 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=9 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=10 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=11 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=12 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=13 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=14 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=15 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=16 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=17 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=18 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=19 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+          <div class="cell base-wall_solid nav-blocked cover-none" title="x=20 | y=1 | base=wall_solid | nav=blocked | cover=none"><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>ASCII preview</h2>
+      <pre>M01 21x8 source=tiles
+Legend: # wall, . floor, E exit, D door, T terminal, C crate, N npc, s spawn, F full cover, h half cover
+
+08 #####################
+07 #########....########
+06 #....####..F.s.######
+05 #...F....F.s..T..sEE#
+04 #..NF..sD.s.....hhEE#
+03 #...F.s..F.s.##..s..#
+02 #.C..################
+01 #####################
+   012345678901234567890
+</pre>
+    </section>
+  </main>
+</body>
+</html>
